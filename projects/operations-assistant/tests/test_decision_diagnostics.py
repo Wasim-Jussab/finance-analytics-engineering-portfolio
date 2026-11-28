@@ -28,6 +28,12 @@ def test_raw_labels_and_governed_outcomes_are_not_conflated():
     assert report["decision_counts"] == dict(
         accepted=1, guardrail=1, model_unsupported=0, below_threshold=1
     )
+    raw, governed = report["raw_confusion_counts"], report["governed_confusion_counts"]
+    assert raw["unsupported"]["delivery_summary"] == 1
+    assert raw["compare_delivery_periods"]["delivery_summary"] == 1
+    assert governed["unsupported"]["unsupported"] == 1
+    assert governed["compare_delivery_periods"]["unsupported"] == 1
+    assert raw["delivery_exceptions"] == dict.fromkeys(raw, 0)
 
 
 def test_executed_diagnostics_reconcile_to_fixed_case_results():
@@ -45,6 +51,27 @@ def test_executed_diagnostics_reconcile_to_fixed_case_results():
             assert row["decision_reason"] == "guardrail"
     assert report["reference_training_overlap"]["independent_holdout_claim_supported"] is False
     slices = diagnostics["by_expected_intent"]
+    for field, label_field in (
+        ("raw_confusion_counts", "model_label"),
+        ("governed_confusion_counts", "observed"),
+    ):
+        matrix = diagnostics[field]
+        assert set(matrix) == set(slices)
+        assert sum(sum(row.values()) for row in matrix.values()) == report["cases"]
+        assert (
+            sum(matrix[label][label] for label in matrix)
+            == diagnostics[
+                "raw_label_matches" if label_field == "model_label" else "governed_label_matches"
+            ]
+        )
+        for expected, row in matrix.items():
+            assert set(row) == set(slices)
+            assert sum(row.values()) == slices[expected]["cases"]
+            for predicted, count in row.items():
+                assert count == sum(
+                    r["expected"] == expected and r[label_field] == predicted
+                    for r in report["results"]
+                )
     assert set(slices) == {
         "delivery_summary",
         "compare_delivery_periods",

@@ -68,3 +68,16 @@ Release evaluator 1.4.0 recomputes every slice from case rows and refuses
 missing, extra or inconsistent slices, including non-integer counts.
 Regenerate older evaluation reports. No model or threshold was changed;
 these small, reused groups are not independent accuracy estimates.
+
+## Raw and governed confusion counts
+
+`raw_confusion_counts` and `governed_confusion_counts` each contain a full
+four-by-four count grid: outer keys are expected labels; inner keys are
+predicted labels. Raw uses `model_label`; governed uses the accepted outcome
+or `unsupported` after refusal. Zero cells are explicit, not missing data.
+Row totals reconcile to per-intent case counts, all cells to total cases,
+and diagonals to the corresponding match totals. These are counts, not
+normalized rates, and share the fixed regression/overlap limitations above.
+Release evaluator 1.5.0 recomputes both grids from rows and rejects missing,
+extra or inconsistent cells, including boolean/float counts. Regenerate
+older reports. No training examples, labels or routing thresholds changed.

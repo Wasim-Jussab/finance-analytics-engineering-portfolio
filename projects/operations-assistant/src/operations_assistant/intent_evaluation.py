@@ -42,7 +42,20 @@ def normalize_question(question: str) -> str:
 def summarize_decisions(results: list[dict]) -> dict:
     """Count fixed-fixture model labels separately from governed outcomes."""
     reasons = ("accepted", "guardrail", "model_unsupported", "below_threshold")
+    labels = ("delivery_summary", "compare_delivery_periods", "delivery_exceptions", "unsupported")
     return {
+        name: {
+            expected: {
+                predicted: sum(r["expected"] == expected and r[field] == predicted for r in results)
+                for predicted in labels
+            }
+            for expected in labels
+        }
+        for name, field in (
+            ("raw_confusion_counts", "model_label"),
+            ("governed_confusion_counts", "observed"),
+        )
+    } | {
         "by_expected_intent": {
             intent: {
                 "cases": len(group),
