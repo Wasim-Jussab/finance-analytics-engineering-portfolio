@@ -2,18 +2,12 @@
 
 [![quality-checks](https://github.com/Wasim-Jussab/finance-analytics-engineering-portfolio/actions/workflows/quality-checks.yml/badge.svg?branch=main)](https://github.com/Wasim-Jussab/finance-analytics-engineering-portfolio/actions/workflows/quality-checks.yml)
 
-A reproducible finance reporting pipeline using **Python, DuckDB and dbt Core**, with synthetic data and automated reconciliation.
+Two projects, one goal: show where a business number came from and what it does—and doesn’t—tell you. Both use synthetic data.
 
-I work with financial reporting, SQL and data quality. This project brings those problems into a local warehouse: tracking subscription collections and agreement movements, then explaining loan payments against an explicit principal schedule.
+- [Finance reporting](#example-output): How much cash came in, and how do payments compare with the loan schedule? I built a monthly reporting process that checks its totals against the underlying records. The example below shows £3,648 in subscription cash collections.
+- [Delivery performance assistant](projects/operations-assistant/README.md): How many shipments missed their promise, and which ones should I investigate? I built a dashboard and question tool that let you trace an answer back to the shipment records. In the sample week, 153 of 218 eligible shipments were on time.
 
-Second project: [Operations Intelligence](projects/operations-assistant/README.md), combining governed read-only metrics with a narrow local intent model. It is not a generative assistant or LLM.
-
-## Questions the models answer
-
-- How many billing attempts completed, and how much was collected each month?
-- How do agreement starts and cancellations explain the closing population?
-- How did loan coverage and account shortfalls change between month ends?
-- What changed between loads, and can the current reporting totals reconcile to source?
+Finance shows how I build and check reporting people can rely on. Operations shows how I let people ask questions of that kind of reporting without letting a model invent the numbers.
 
 ## Engineering behind the reports
 
