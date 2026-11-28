@@ -37,3 +37,12 @@ movements. The reader also recomputes full-direction order by absolute
 movement descending, then account ID ascending for ties, and refuses ranks
 that disagree before applying the cap. This mirrors the current mart's
 ranking contract; changing that contract requires updating both checks.
+
+The JSON also reports `remaining_accounts`, `remaining_gross_change_amount`
+and `remaining_gross_change_share`: the contributing direction population
+outside the returned prefix, not the entire loan book. Remaining amount is
+full gross less the selected gross, calculated with Decimal before serializing.
+Selected plus remaining amounts reconcile exactly to full gross; both shares
+use that same denominator. A complete page has zero remaining amount/count;
+an absent direction keeps all three fields null. Shares are floating fractions,
+so consumers should tolerate floating-point rounding when summing them.

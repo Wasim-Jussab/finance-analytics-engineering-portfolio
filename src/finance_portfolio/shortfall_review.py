@@ -79,6 +79,7 @@ def build_review(database: Path, snapshot_date: date, direction: str, limit: int
     if summary and summary[1] <= 0:
         raise ValueError("Direction gross amount must be positive")
     selected = sum((abs(row[2]) for row in rows), Decimal("0.00"))
+    remaining = summary[1] - selected if summary else None
     return {
         "mode": "synthetic principal-position movement; deterministic read-only review",
         "snapshot_date": snapshot_date.isoformat(),
@@ -90,6 +91,9 @@ def build_review(database: Path, snapshot_date: date, direction: str, limit: int
         "returned_accounts": len(rows),
         "selected_gross_change_amount": str(selected) if summary else None,
         "selected_gross_change_share": float(selected / summary[1]) if summary else None,
+        "remaining_accounts": summary[0] - len(rows) if summary else None,
+        "remaining_gross_change_amount": str(remaining) if summary else None,
+        "remaining_gross_change_share": float(remaining / summary[1]) if summary else None,
         "has_more": len(rows) < summary[0] if summary else False,
         "rows": [
             {

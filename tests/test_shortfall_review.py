@@ -1,5 +1,6 @@
 import hashlib
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 import duckdb
@@ -99,6 +100,28 @@ def test_absent_direction_is_not_invented_as_zero(database):
     assert report["direction_gross_change_amount"] is None
     assert report["selected_gross_change_share"] is None
     assert report["rows"] == []
+    assert report["remaining_accounts"] is None
+    assert report["remaining_gross_change_amount"] is None
+    assert report["remaining_gross_change_share"] is None
+
+
+@pytest.mark.parametrize("direction,tail", [("Increase", "20.00"), ("Decrease", "3.00")])
+@pytest.mark.parametrize("limit", [1, 2, 50])
+def test_selected_and_remaining_reconcile_without_truncating_denominator(
+    database, direction, tail, limit
+):
+    before = hashlib.sha256(database.read_bytes()).hexdigest()
+    report = build_review(database, date(2025, 2, 28), direction, limit)
+    assert report["remaining_accounts"] == (1 if limit == 1 else 0)
+    assert report["remaining_gross_change_amount"] == (tail if limit == 1 else "0.00")
+    assert Decimal(report["selected_gross_change_amount"]) + Decimal(
+        report["remaining_gross_change_amount"]
+    ) == Decimal(report["direction_gross_change_amount"])
+    assert report["selected_gross_change_share"] + report[
+        "remaining_gross_change_share"
+    ] == pytest.approx(1)
+    assert report["has_more"] == (report["remaining_accounts"] > 0)
+    assert hashlib.sha256(database.read_bytes()).hexdigest() == before
 
 
 @pytest.mark.parametrize("limit", [0, 51, True, 1.5])
