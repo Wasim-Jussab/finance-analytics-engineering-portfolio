@@ -6,7 +6,51 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from finance_portfolio.shortfall_review import build_review
+from finance_portfolio.shortfall_review import build_review, main
+
+
+def test_brief_for_partial_review(database, monkeypatch, capsys):
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "shortfall_review",
+            "--database",
+            str(database),
+            "--snapshot-date",
+            "2025-02-28",
+            "--direction",
+            "Decrease",
+            "--limit",
+            "1",
+            "--format",
+            "brief",
+        ],
+    )
+    assert main() == 0
+    output = capsys.readouterr().out
+    assert "2 accounts contributed to the shortfall decrease" in output
+    assert "Reviewed: 1 account, £9.00 (75.00%)." in output
+    assert "Outside the review: 1 account, £3.00 (25.00%)." in output
+    assert "Total for this direction: £12.00." in output
+
+
+def test_brief_for_absent_direction(database, monkeypatch, capsys):
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "shortfall_review",
+            "--database",
+            str(database),
+            "--snapshot-date",
+            "2025-03-31",
+            "--direction",
+            "Decrease",
+            "--format",
+            "brief",
+        ],
+    )
+    assert main() == 0
+    assert "no comparable accounts had a shortfall decrease" in capsys.readouterr().out
 
 
 @pytest.fixture

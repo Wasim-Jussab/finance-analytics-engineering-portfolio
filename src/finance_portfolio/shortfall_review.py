@@ -109,12 +109,36 @@ def build_review(database: Path, snapshot_date: date, direction: str, limit: int
     }
 
 
+def render_brief(review: dict) -> str:
+    snapshot = review["snapshot_date"]
+    direction = review["direction"].lower()
+    if review["status"] == "direction_absent":
+        return f"{snapshot}: no comparable accounts had a shortfall {direction}."
+
+    def accounts(count: int) -> str:
+        return f"{count} account{'s' if count != 1 else ''}"
+
+    return (
+        f"{snapshot}: {review['contributing_accounts']} accounts contributed to the "
+        f"shortfall {direction}.\n"
+        f"Reviewed: {accounts(review['returned_accounts'])}, "
+        f"£{Decimal(review['selected_gross_change_amount']):,.2f} "
+        f"({review['selected_gross_change_share']:.2%}).\n"
+        f"Outside the review: {accounts(review['remaining_accounts'])}, "
+        f"£{Decimal(review['remaining_gross_change_amount']):,.2f} "
+        f"({review['remaining_gross_change_share']:.2%}).\n"
+        f"Total for this direction: £{Decimal(review['direction_gross_change_amount']):,.2f}.\n"
+        "Synthetic principal shortfall movement, not cash collected or a recommendation."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", type=Path, default=Path("data/finance.duckdb"))
     parser.add_argument("--snapshot-date", type=date.fromisoformat, required=True)
     parser.add_argument("--direction", choices=["Increase", "Decrease"], required=True)
     parser.add_argument("--limit", type=int, default=5)
+    parser.add_argument("--format", choices=["json", "brief"], default="json")
     arguments = parser.parse_args()
     try:
         review = build_review(
@@ -122,7 +146,10 @@ def main() -> int:
         )
     except (ValueError, duckdb.Error) as error:
         parser.exit(2, f"Review unavailable: {error}\n")
-    print(json.dumps(review, indent=2, allow_nan=False))
+    if arguments.format == "brief":
+        print(render_brief(review))
+    else:
+        print(json.dumps(review, indent=2, allow_nan=False))
     return 0
 
 
