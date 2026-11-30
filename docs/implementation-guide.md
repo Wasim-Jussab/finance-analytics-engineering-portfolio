@@ -422,3 +422,8 @@ They sum to the percentage-point change within six-decimal rounding.
 Both remain null without two positive denominators. Reversing the sequence
 changes the components, so this is an order-dependent arithmetic explanation,
 not a causal attribution, collection-flow decomposition or credit-risk model.
+
+## December shortfall walkthrough
+
+The [December walkthrough](december-shortfall-walkthrough.md) checks the
+review totals directly against comparable account movements.
