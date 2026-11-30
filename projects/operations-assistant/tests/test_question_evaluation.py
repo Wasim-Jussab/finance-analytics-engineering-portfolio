@@ -1,3 +1,4 @@
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -5,6 +6,43 @@ from fastapi.testclient import TestClient
 from operations_assistant.app import create_app
 from operations_assistant.generate import build_snapshot
 from operations_assistant.question_evaluation import run_question_evaluation
+
+
+def test_documented_week_reconciles_from_summary_to_overdue_records(tmp_path: Path) -> None:
+    database = tmp_path / "operations.duckdb"
+    build_snapshot(database)
+    before = sha256(database.read_bytes()).digest()
+    period = {"start": "2026-09-21", "end": "2026-09-28"}
+    with TestClient(create_app(database)) as client:
+        summary = client.post(
+            "/api/questions",
+            json={
+                **period,
+                "question": "Give me delivery totals for this period",
+            },
+        )
+        overdue = client.post(
+            "/api/questions",
+            json={
+                **period,
+                "question": "List the five worst delivery exceptions",
+                "outcome": "overdue_open",
+                "limit": 5,
+            },
+        )
+    assert summary.status_code == overdue.status_code == 200
+    totals, detail = summary.json(), overdue.json()
+    claims, exceptions = totals["claims"], detail["claims"]
+    assert (claims["due"], claims["on_time"], claims["late_delivered"]) == (218, 153, 44)
+    assert claims["cancelled"] == 6
+    assert claims["on_time_rate"] == pytest.approx(153 / 218)
+    assert "70.18%" in totals["answer"]
+    assert exceptions["exception_count"] == claims["overdue_open"] == 21
+    assert claims["on_time"] + claims["late_delivered"] + claims["overdue_open"] == claims["due"]
+    assert exceptions["returned_count"] == len(exceptions["rows"]) == 5
+    assert exceptions["has_more"] is True
+    assert totals["evidence"]["evidence_id"] != detail["evidence"]["evidence_id"]
+    assert sha256(database.read_bytes()).digest() == before
 
 
 def test_question_evaluation_executes_supported_and_blocked_paths(

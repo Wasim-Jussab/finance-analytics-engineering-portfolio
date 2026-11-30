@@ -1,7 +1,7 @@
 # Delivery Performance Assistant
 
-Imagine you manage a delivery team and want to know: **How many shipments
-missed their promise last week, and which ones need a closer look?**
+**How many shipments missed their promise last week, and which ones
+need a closer look?**
 
 I built a dashboard and a question tool for that job. In the synthetic week
 of 21–27 September 2026, 153 of 218 eligible shipments arrived on time.
@@ -60,6 +60,9 @@ Open `http://127.0.0.1:8000`; API documentation is at `/docs`.
 `make verify` runs tests, creates/verifies the local classifier artifact, executes
 grounding and classifier evaluations, then checks release/runtime readiness.
 No cloud account, paid API, employer information or credentials are required.
+
+To see how the headline connects to individual overdue shipments, follow
+the [delivery manager walkthrough](docs/delivery-manager-walkthrough.md).
 
 After verification, run `make proposal-demo` for a
 [weekly comparison with traceable evidence](docs/proposal-demo.md).
