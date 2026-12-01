@@ -2,7 +2,7 @@
 
 29 November 2026
 
-I added a plain-English brief to the read-only shortfall tool. It uses
+I added a review summary to the read-only shortfall tool. It uses
 the same checked figures as JSON: the amount reviewed, the amount
 outside the review and the total increase or decrease. JSON stays the
 default so integrations keep the full account-level detail.

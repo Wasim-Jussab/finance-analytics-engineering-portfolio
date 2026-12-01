@@ -1,12 +1,18 @@
-# Operations Intelligence
+# Delivery Performance Assistant
 
-A local delivery-performance dashboard and governed analytics-assistant foundation.
-It answers a practical question: which shipments missed their promised delivery,
-and can the figures and underlying exceptions be traced to one source snapshot?
+**How many shipments missed their promise last week, and which ones
+need a closer look?**
 
-The only model is a local **TF-IDF/logistic intent classifier** selecting an
-approved tool. This is not an LLM or generative assistant. Dates, regions, outcomes
-and pagination are explicit typed inputs; metrics and answer prose are deterministic.
+I built a dashboard and a question tool for that job. In the synthetic week
+of 21–27 September 2026, 153 of 218 eligible shipments arrived on time.
+Of the other 65, 44 arrived late and 21 were overdue and still open.
+Six cancelled shipments are left out of the calculation. You can inspect
+the individual exceptions behind the headline rather than taking it on trust.
+
+The local model only helps choose which approved report to run. It doesn’t
+calculate the figures, change records, or write free-form answers. I use fixed
+reporting rules to calculate the numbers and show the evidence behind the answer.
+The assistant can tell you what happened; it cannot tell you why a delivery was late.
 
 ## Demonstrable behaviour
 
@@ -23,7 +29,7 @@ The [investigation handoff review](docs/investigation-handoff-review.md) include
 runnable collection/verification commands, expected results and the trust boundary.
 Hashes check integrity, not authenticity, immutable storage or business correctness.
 
-## Metrics and example
+## How the on-time rate is counted
 
 Grain: one row per shipment, assuming one shipment per order. On-time completion
 rate is shipments delivered by their promised timestamp divided by all non-cancelled
@@ -31,9 +37,8 @@ shipments due in the period. Late deliveries and overdue-open shipments remain i
 the denominator; an empty denominator returns null.
 
 Periods use promised date in UTC: inclusive start, exclusive end. The fixed synthetic
-snapshot is **28 September 2026 00:00 UTC**, not live operational data. For
-21–27 September it contains 218 due shipments: 153 on time, 44 late and 21 overdue
-open. Six cancellations are excluded; on-time completion is 70.18%.
+snapshot is **28 September 2026 00:00 UTC**, not live operational data.
+For the example above, on-time completion is 153 ÷ 218 = 70.18%.
 
 Historical cancellation timing, partial shipments, returns, causal explanations
 and production-scale performance are outside scope.
