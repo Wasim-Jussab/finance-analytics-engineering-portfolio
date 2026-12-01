@@ -39,13 +39,17 @@ with increases as (
 select count(*) as accounts,
        sum(increase) as total_increase,
        sum(increase) filter (where position <= 3) as reviewed_increase,
-       sum(increase) filter (where position > 3) as other_increase
+       sum(increase) filter (where position > 3) as other_increase,
+       list(account_id order by position) filter (where position <= 3) as reviewed_accounts
 from ranked;
 ```
 
 Expected: 11 accounts, £2,754.15 total, £1,354.19 reviewed,
 £1,399.96 outside the review. The 49.17% share divides the reviewed
 amount by the full £2,754.15, not by the amount on the page.
-To inspect the account IDs, omit `--format brief` from the review command.
+The final column identifies the same three accounts in review order.
+Omit `--format brief` from the review command to compare the IDs in its
+JSON output. Matching amounts alone would not catch two equal-value
+accounts being swapped at the cutoff.
 This cross-check uses the same upstream contribution model; it verifies
 the report's selection and arithmetic, not the upstream source itself.
