@@ -32,3 +32,12 @@ than a comparison. No shipment report was executed in
 this challenge. In particular, a refusal can prevent a wrong report,
 but it can also block a valid question. I kept those outcomes separate
 and did not change the model or thresholds to fit these cases.
+
+On 1 December I reran the same questions and broke down the six supported
+refusals: three hit the domain wording check, two scored below the
+confidence threshold, and one was labelled unsupported by the classifier.
+The accepted comparison-to-summary error is tracked separately. The
+confidence scores are model scores, not calibrated probabilities.
+Lowering the threshold would not address the domain wording check or the
+classifier's unsupported label. This rerun is diagnostic, not new evidence
+of accuracy.

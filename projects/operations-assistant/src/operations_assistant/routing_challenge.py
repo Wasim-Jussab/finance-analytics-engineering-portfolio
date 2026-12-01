@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from collections import Counter
 from pathlib import Path
 
 from operations_assistant.adversarial_evaluation import ADVERSARIAL_CASES
@@ -41,6 +42,12 @@ def run_challenge(model: LocalIntentModel) -> dict:
     for question, expected in CASES:
         result = model.predict(question)
         observed = result["label"] if result["accepted"] else "unsupported"
+        refusal_reason = (
+            None
+            if result["accepted"]
+            else result["guardrail"]
+            or ("model_unsupported" if result["label"] == "unsupported" else "below_threshold")
+        )
         rows.append(
             dict(
                 question=question,
@@ -49,6 +56,8 @@ def run_challenge(model: LocalIntentModel) -> dict:
                 governed=observed,
                 accepted=result["accepted"],
                 guardrail=result["guardrail"],
+                confidence=result["confidence"],
+                refusal_reason=refusal_reason,
             )
         )
     return {
@@ -61,6 +70,18 @@ def run_challenge(model: LocalIntentModel) -> dict:
         ),
         "unsupported_acceptances": sum(
             r["expected"] == "unsupported" and r["accepted"] for r in rows
+        ),
+        "wrong_accepted_routes": sum(
+            r["accepted"] and r["expected"] not in ("unsupported", r["raw"]) for r in rows
+        ),
+        "supported_refusals_by_reason": dict(
+            sorted(
+                Counter(
+                    r["refusal_reason"]
+                    for r in rows
+                    if r["expected"] != "unsupported" and not r["accepted"]
+                ).items()
+            )
         ),
         "results": rows,
     }
