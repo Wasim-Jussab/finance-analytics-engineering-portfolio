@@ -40,14 +40,17 @@ select count(*) as accounts,
        sum(increase) as total_increase,
        sum(increase) filter (where position <= 3) as reviewed_increase,
        sum(increase) filter (where position > 3) as other_increase,
-       list(account_id order by position) filter (where position <= 3) as reviewed_accounts
+       list(account_id order by position) filter (where position <= 3) as reviewed_accounts,
+       list(increase order by position) filter (where position <= 3) as reviewed_amounts
 from ranked;
 ```
 
 Expected: 11 accounts, £2,754.15 total, £1,354.19 reviewed,
 £1,399.96 outside the review. The 49.17% share divides the reviewed
 amount by the full £2,754.15, not by the amount on the page.
-The final column identifies the same three accounts in review order.
+The last two columns pair each selected account with its increase in
+review order. Compare each amount, not just the sum: two wrong amounts
+can offset each other and still reconcile at the total.
 Omit `--format brief` from the review command to compare the IDs in its
 JSON output. Matching amounts alone would not catch two equal-value
 accounts being swapped at the cutoff.

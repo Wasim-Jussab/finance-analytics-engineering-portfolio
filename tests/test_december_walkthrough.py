@@ -21,4 +21,11 @@ def test_walkthrough_compares_the_named_months_and_breaks_cutoff_ties():
                          ('Y',null,false,999)) t(account_id,prior,comparable,current_amount)
         """)
         row = con.execute(sql).fetchone()
-    assert row == (4, Decimal("70"), Decimal("60"), Decimal("10"), ["A", "B", "C"])
+    assert row == (
+        4,
+        Decimal("70"),
+        Decimal("60"),
+        Decimal("10"),
+        ["A", "B", "C"],
+        [Decimal("30"), Decimal("20"), Decimal("10")],
+    )
