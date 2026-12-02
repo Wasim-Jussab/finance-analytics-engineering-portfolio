@@ -41,3 +41,27 @@ confidence scores are model scores, not calibrated probabilities.
 Lowering the threshold would not address the domain wording check or the
 classifier's unsupported label. This rerun is diagnostic, not new evidence
 of accuracy.
+
+## When the report is already known
+
+The challenge only measures the text router. For a weekly comparison,
+select the approved report directly instead of asking the classifier to
+infer the report from wording. In the local API explorer, send this to
+`POST /api/answers` after starting the [app](../README.md#run-locally):
+
+```json
+{
+  "name": "compare_delivery_periods",
+  "baseline_start": "2026-09-14",
+  "baseline_end": "2026-09-21",
+  "start": "2026-09-21",
+  "end": "2026-09-28",
+  "region": "North"
+}
+```
+
+For North, the synthetic on-time rate rises from 46 of 53 to 47 of 54,
+about 0.24 percentage points. Both end dates are exclusive. The answer
+uses governed metrics and carries evidence for the selected region and
+periods. This is an explicit choice, not automatic recovery from a
+misrouted question, and no classifier is called to select the report.
