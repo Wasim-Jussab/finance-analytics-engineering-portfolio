@@ -54,5 +54,15 @@ can offset each other and still reconcile at the total.
 Omit `--format brief` from the review command to compare the IDs in its
 JSON output. Matching amounts alone would not catch two equal-value
 accounts being swapped at the cutoff.
+
+| Rank | Synthetic account | Increase |
+| ---: | --- | ---: |
+| 1 | ACC-000001 | £666.70 |
+| 2 | ACC-000008 | £358.33 |
+| 3 | ACC-000014 | £329.16 |
+
+Those rows sum to £1,354.19. Adding the £1,399.96 from the other
+eight accounts gives the £2,754.15 total.
+
 This cross-check uses the same upstream contribution model; it verifies
 the report's selection and arithmetic, not the upstream source itself.
