@@ -1,4 +1,6 @@
+import json
 from hashlib import sha256
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -16,18 +18,13 @@ def test_explicit_report_compares_two_weeks_without_free_text_routing(tmp_path, 
         pytest.fail("Selecting a named report must not call the classifier")
 
     monkeypatch.setattr(LocalIntentModel, "predict", unexpected_prediction)
+    walkthrough = (Path(__file__).resolve().parents[1] / "docs" / "routing-challenge.md").read_text(
+        encoding="utf-8"
+    )
+    comparison = walkthrough.split("## When the report is already known", 1)[1]
+    request = json.loads(comparison.split("```json\n", 1)[1].split("```", 1)[0])
     with TestClient(create_app(database)) as client:
-        response = client.post(
-            "/api/answers",
-            json={
-                "name": "compare_delivery_periods",
-                "baseline_start": "2026-09-14",
-                "baseline_end": "2026-09-21",
-                "start": "2026-09-21",
-                "end": "2026-09-28",
-                "region": "North",
-            },
-        )
+        response = client.post("/api/answers", json=request)
     assert response.status_code == 200
     result = response.json()
     baseline, current = (result["claims"][key] for key in ("baseline", "current"))
