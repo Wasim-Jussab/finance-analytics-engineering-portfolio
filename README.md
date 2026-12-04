@@ -33,7 +33,7 @@ The fixed seed produces 25 loan accounts and 20 subscription agreements. At the 
 | Loan month-end snapshots | 355 account-month rows |
 | Completed loan payments | £6,025 |
 
-The [validation record](docs/validation.md) contains the full results and controlled scenarios.
+Reproduce the [December shortfall review](docs/december-shortfall-walkthrough.md) or see the [validation record](docs/validation.md).
 
 ## Run locally
 
