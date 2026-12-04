@@ -2,7 +2,7 @@
 
 **Business question:** Which accounts explain the increase in the amount
 of scheduled loan principal not covered, and how much is left outside the
-review? Add `--format brief` to the command below for a plain-English answer.
+review? Add `--format brief` to see the amounts reviewed and still outstanding.
 The December example reviews £1,354.19 across three accounts and leaves
 £1,399.96 across eight outside the review. Both add to £2,754.15 in gross
 increases; decreases are counted separately. Omit the flag for the account
