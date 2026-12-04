@@ -63,6 +63,8 @@ No cloud account, paid API, employer information or credentials are required.
 
 To see how the headline connects to individual overdue shipments, follow
 the [delivery manager walkthrough](docs/delivery-manager-walkthrough.md).
+For a weekly comparison, use the [named report example](docs/routing-challenge.md#when-the-report-is-already-known).
+The [routing challenge](docs/routing-challenge.md#what-happened) records how the local classifier handled unfamiliar wording.
 
 After verification, run `make proposal-demo` for a
 [weekly comparison with traceable evidence](docs/proposal-demo.md).
